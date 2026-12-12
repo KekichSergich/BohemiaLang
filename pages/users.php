@@ -1,22 +1,19 @@
 <?php
-session_start();
+require_once __DIR__ . '/../php/auth.php';
+require_admin();
+
+$user = current_user();
+$admin = is_admin();
+
+// Defaults for a guest
 $login = "";
+$current_login = null;
 $file_path = "";
-$admin = false;
-$file_folder = '../data/uploads/';
 
-$data = file_get_contents("../data/users.json");
-$users_list = json_decode($data, true) ?? [];
-
-if (isset($_SESSION["avatar"])) {
-    $file_path = $file_folder . $_SESSION["avatar"];
-    $login = $_SESSION["login"];
+if ($user !== null){
+    $login = $user["login"];
     $current_login = $login;
-}
-if (!isset($_SESSION["admin"])) {
-    $admin = false;
-} elseif ($_SESSION["admin"] == true){
-    $admin = true;
+    $file_path = "../data/uploads/" . $user["avatar"];
 }
 ?>
 
@@ -51,7 +48,7 @@ if (!isset($_SESSION["admin"])) {
                 </div>
                 <div class="div_fixed_head_buttons">
                     <?php
-                        if (isset($_SESSION["login"])) {
+                        if ($user !== null) {
                             echo 
                                 "<div class='user_profile'> 
                                     <div class='user_profile_container'>
@@ -111,15 +108,13 @@ if (!isset($_SESSION["admin"])) {
                             <tr>
                                 <th id="user_login">Login</th>
                                 <th id="id">ID</th>
-                                <th id="delete">Delete User</th>
+                                <th id="delete">Role</th>
+                                <th id="Actions">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php 
-                                // Connect to the file containing user data
-                                $data = file_get_contents("../data/users.json");
-                                // Decode JSON data
-                                $users_list = json_decode($data, true) ?? [];
+                                $users_list = listUsers();
                                 // Get the total number of users
                                 $total_users = count($users_list);
 
@@ -138,17 +133,32 @@ if (!isset($_SESSION["admin"])) {
                                     }
                                 }
                             ?>
-                            <?php foreach ($users_in_the_table as $user): ?>
+                            <?php foreach ($users_in_the_table as $row): ?>
                                 <tr>
-                                    <td><?php echo htmlspecialchars($user["login"]); ?></td>
-                                    <td><?php echo htmlspecialchars($user["id"]); ?></td>
+                                    <td><?php echo htmlspecialchars($row["login"]); ?></td>
+                                    <td><?php echo htmlspecialchars($row["id"]); ?></td>
+                                    <td><?php echo ($row["role"] ?? ROLE_USER) === ROLE_ADMIN ? "Admin" : "User"; ?></td>
                                     <td>
-                                        <form action="../php/delete_user.php" method="post">
-                                            <input type="hidden" name="user_id" value="<?php echo htmlspecialchars($user["id"]); ?>">
-                                            <button type="submit">Delete</button>
-                                        </form>
+                                        <?php if ($row["id"] === $user["id"]): ?>
+                                            (you)
+                                        <?php else: ?>
+                                            <?php $row_is_admin = ($row["role"] ?? ROLE_USER) === ROLE_ADMIN; ?>
+
+                                            <form action="../php/change_role.php" method="post">
+                                                <input type="hidden" name="user_id" value="<?php echo htmlspecialchars($row["id"]); ?>">
+                                                <input type="hidden" name="role" value="<?php echo $row_is_admin ? ROLE_USER : ROLE_ADMIN; ?>">
+                                                <input type="hidden" name="page" value="<?php echo (int) $page; ?>">
+                                                <button type="submit"><?php echo $row_is_admin ? "Remove admin" : "Make admin"; ?></button>
+                                            </form>
+
+                                            <form action="../php/delete_user.php" method="post">
+                                                <input type="hidden" name="user_id" value="<?php echo htmlspecialchars($row["id"]); ?>">
+                                                <input type="hidden" name="page" value="<?php echo (int) $page; ?>">
+                                                <button type="submit">Delete</button>
+                                            </form>
+                                        <?php endif; ?>
                                     </td>
-                                </tr> 
+                                </tr>
                             <?php endforeach; ?>
                         </tbody>
                     </table>

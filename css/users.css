@@ -20,6 +20,8 @@ main.users div div{
     align-items: center;
     width:100%;
 }
+
+/* TABLE */
 table {
     width: 90%;
     border-collapse: collapse;
@@ -31,50 +33,70 @@ th, td {
     border: 1px solid #ddd;
     padding: 8px;
     text-align: left;
+    vertical-align: middle;
 }
 
-th:first-child, td:first-child {
-    width: 30%;
+/* 4 columns: Login | ID | Role | Actions */
+th:nth-child(1), td:nth-child(1) {
+    width: 25%;
 }
-
 th:nth-child(2), td:nth-child(2) {
-    width: 40%;
-}
-
-th:nth-child(3), td:nth-child(3) {
     width: 30%;
 }
+th:nth-child(3), td:nth-child(3) {
+    width: 15%;
+}
+th:nth-child(4), td:nth-child(4) {
+    width: 30%;
+    white-space: nowrap;
+}
 
-nav ul{
+/* Two forms in the Actions cell side by side */
+td form {
+    display: inline-block;
+    margin: 0 8px 0 0;
+}
+
+td form button {
+    background-color: #f9cc0b;
+    border: none;
+    color: white;
+    font-weight: 400;
+    font-family: 'Tilt Neon', sans-serif;
+    font-size: 20px;
+    padding: 5px 10px;
+    border-radius: 5px;
+    transition: all 0.3s ease;
+}
+td form button:hover{
+    transition: all 0.3s ease;
+    opacity: 0.7;
+    cursor: pointer;
+}
+
+/* PAGINATION (only inside main, so the footer is not affected) */
+main nav ul{
     display: inline-flex;
     flex-wrap: wrap;
     list-style-type: none;
     padding: 5px 10px;
     margin-bottom: 20px;
 }
-ul li{
+main nav ul li{
     padding: 2.5px 10px;
     margin: 0px 10px;
-    font-size: 20px; 
-    transition: ease 0.25s all;  
-}
-ul li:hover{
-    background-color: #cccccc;
-    transition: ease 0.25s all;  
-}
-form button {
-    background-color: #f9cc0b;
-    border: none;
-    color:white;
-    font-weight: 400;
-    font-family: 'Tilt Neon', sans-serif;
     font-size: 20px;
-    padding:5px 10px;
     border-radius: 5px;
-    transition: all 0.3s ease;
+    transition: ease 0.25s all;
 }
-form button:hover{
-    transition: all 0.3s ease;
-    opacity: 0.7;
-    cursor: pointer;
+main nav ul li:hover{
+    background-color: #cccccc;
+    transition: ease 0.25s all;
+}
+/* Current page */
+main nav ul li.active{
+    background-color: #f9cc0b;
+}
+main nav ul li.active a{
+    color: white;
 }
