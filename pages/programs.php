@@ -1,22 +1,18 @@
 <?php
-session_start();
+require_once __DIR__ . '/../php/auth.php';
+
+$user = current_user();
+$admin = is_admin();
+
+// Defaults for a guest
 $login = "";
+$current_login = null;
 $file_path = "";
-$admin = false;
-$file_folder = '../data/uploads/';
 
-$data = file_get_contents("../data/users.json");
-$users_list = json_decode($data, true) ?? [];
-
-if (isset($_SESSION["avatar"])) {
-    $file_path = $file_folder . $_SESSION["avatar"];
-    $login = $_SESSION["login"];
+if ($user !== null){
+    $login = $user["login"];
     $current_login = $login;
-}
-if (!isset($_SESSION["admin"])) {
-    $admin = false;
-} elseif ($_SESSION["admin"] == true){
-    $admin = true;
+    $file_path = "../data/uploads/" . $user["avatar"];
 }
 
 ?>
@@ -51,7 +47,7 @@ if (!isset($_SESSION["admin"])) {
                 </div>
                 <div class="div_fixed_head_buttons">
                     <?php
-                        if (isset($_SESSION["login"])) {
+                        if ($user !== null) {
                             echo 
                                 "<div class='user_profile'> 
                                     <div class='user_profile_container'>
