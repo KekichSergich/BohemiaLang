@@ -37,6 +37,6 @@ if ($user && password_verify($password, $user["password"])) {
     log_in_user($id);
     header("location: ../pages/index.php");
     exit;
-} else {
+} else { 
     echo "Incorrect login or password";
 }

@@ -5,11 +5,18 @@ if (session_status() === PHP_SESSION_NONE) {
 
 const USER_FILE = __DIR__ . '/../data/users.json';
 const ROLE_USER = 'user';
+const ROLE_ADMIN = 'admin';
 
-// stores only user's id the session after sign-in or registration
-function log_in_user($id){
-  session_regenerate_id(true);
-  $_SESSION["user_id"] = $id;
+// get users form json file: decode the file 
+function listUsers(){
+  $data = file_get_contents(USER_FILE);
+  return json_decode($data, true) ?? [];
+}
+
+// save list of users: encode the list in json format, then out this encoded list in the file
+function saveUsers($users){
+  $json_data = json_encode(array_values($users), JSON_PRETTY_PRINT);
+  file_put_contents(USER_FILE, $json_data, LOCK_EX);
 }
 
 //return logged-in user or null for guest
@@ -30,14 +37,52 @@ function current_user(){
   return null;
 }
 
-// get users form json file: decode the file 
-function listUsers(){
-  $data = file_get_contents(USER_FILE);
-  return json_decode($data, true) ?? [];
+// stores only user's id the session after sign-in or registration
+function log_in_user($id){
+  session_regenerate_id(true);
+  $_SESSION["user_id"] = $id;
 }
 
-// save list of users: encode the list in json format, then out this encoded list in the file
-function saveUsers($users){
-  $json_data = json_encode($users, JSON_PRETTY_PRINT);
-  file_put_contents(USER_FILE, $json_data);
+function findUserIndex($users, $id){
+  foreach($users as $index => $user){
+    if ($user["id"] === $id){
+      return $index;
+    } 
+  }
+  return null;
+}
+
+function is_admin(){
+  $user = current_user();
+  
+  if($user === null){
+    return false;
+  } else {
+    $role = $user["role"] ?? ROLE_USER;
+    if ($role === ROLE_ADMIN){
+      return true;
+    } else {
+      return false;
+    }
+  }
+}
+
+function require_login(){
+  $user = current_user();
+
+  if($user === null){
+    header("Location: ../pages/sign_in.php");
+    exit;
+  }
+}
+
+function require_admin(){
+  $user = current_user();
+
+  require_login();   
+
+  if (!is_admin()){
+    header("Location: ../pages/index.php");
+    exit;
+  }
 }
