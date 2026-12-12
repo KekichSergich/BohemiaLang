@@ -1,65 +1,54 @@
 <?php
-session_start();
+require_once __DIR__ . '/auth.php';
+
+// Only a submitted form can create a user
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    header("Location: ../pages/sign_up.php");
+    exit;
+} 
 
 $login = htmlspecialchars($_POST["login"]);
 $password = htmlspecialchars($_POST["password"]);
 $confirm_password = htmlspecialchars($_POST["reppasword"]);
 $id = uniqid();
 
-/**
- * Add a new user to the system.
- *
- * @param string $login User's login.
- * @param string $password User's password.
- * @param string $confirm_password Confirmation of the user's password.
- * @param string $avatarFilename Filename of the user's avatar.
- * @param string $id Unique identifier for the user.
- * @return void This function does not return a value.
- */
 function addUser($login, $password, $confirm_password, $avatarFilename, $id) {
-    // Get a list of existing users
+    // get a list of our users
     $allUsers = listUsers();
 
-    // Validate login length
     if (strlen($login) < 4) {
         die("Login must be at least 4 characters long");
     }
-
-    // Validate password length
     if (strlen($password) < 4) {
         die("Password must be at least 4 characters long");
     }
-
-    // Check if passwords match
     if ($password != $confirm_password) {
         die("Your passwords are different! Try again!");
     }
-
-    // Check if the login already exists
     if (!empty($allUsers)) {
         foreach ($allUsers as $user) {
             if ($user['login'] == $login) {
-                echo "Login already exists";
+                echo "Login already exist";
                 exit;
             }
-        }
+        } 
     }
 
-    // Create a new user
+    // create new user
     $new_user = [
-        "login"          => $login,
-        "password"       => password_hash($password, PASSWORD_DEFAULT),
+        "login"          => $login, 
+        "password"       => password_hash($password, PASSWORD_DEFAULT), 
         "avatar"         => $avatarFilename,
-        "id"             => $id
+        "id"             => $id,
+        'role'           => ROLE_USER
     ];
 
-    // Add the new user to the list
+    // add new user to the list
     $allUsers[] = $new_user;
 
-    // Save the updated list of users
+    // save list of users after adding new one 
     saveUsers($allUsers);
 }
-
 
 // Save the avatar
 $file_folder = '../data/uploads/';
@@ -68,52 +57,20 @@ $avatarFilename = "";
 if ($_FILES["avatar"]["error"] != UPLOAD_ERR_NO_FILE) {
     $avatarFileExtension = pathinfo(basename($_FILES["avatar"]["name"]), PATHINFO_EXTENSION);
 
-    // Validate avatar file extension
-    $allowedExtensions = ["jpg", "jpeg", "png"];
-    if (!in_array(strtolower($avatarFileExtension), $allowedExtensions)) {
+    // validate avatar file extension
+    if (!(in_array(strtolower($avatarFileExtension), ["jpg", "jpeg", "png"]))) {
         die("Avatar must be only jpeg, jpg or png");
     }
 
     $avatarFilename = $id . "." . $avatarFileExtension;
     move_uploaded_file($_FILES["avatar"]["tmp_name"], $file_folder . $avatarFilename);
+
 } 
 
+addUser($login, $password, $confirm_password, $avatarFilename, $id);
 
-/**
- * Retrieve the list of users from a JSON file.
- *
- * @return array The list of users, decoded from the JSON file.
- */
-function listUsers() {
-    $data = file_get_contents("../data/users.json");
-    return json_decode($data, true) ?? [];
-}
-
-/**
- * Save the list of users by encoding it in JSON format and writing it to a file.
- *
- * @param array $users The list of users to be saved.
- */
-function saveUsers($users) {
-    $json_data = json_encode($users, JSON_PRETTY_PRINT);
-    file_put_contents("../data/users.json", $json_data);
-}
-
-
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    addUser($login, $password, $confirm_password, $avatarFilename, $id);
-}
-
-$_SESSION["registered"] = true;
-$_SESSION["login"] = $login;
-$_SESSION["avatar"] = $avatarFilename; 
-if ($login == "Admin"){
-    $_SESSION["admin"] = true;
-} else {
-    $_SESSION["admin"] = false;
-}
+// The new user is saved: log them in by id
+log_in_user($id);
 
 header("location: ../pages/index.php");
 exit; 
-
-?>
