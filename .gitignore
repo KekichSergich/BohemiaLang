@@ -7,3 +7,4 @@ data/uploads/*
 .idea/
 .DS_Store
 Thumbs.db
+php/test.php

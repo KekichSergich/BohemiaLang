@@ -7,9 +7,9 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit;
 } 
 
-$login = htmlspecialchars($_POST["login"]);
-$password = htmlspecialchars($_POST["password"]);
-$confirm_password = htmlspecialchars($_POST["reppasword"]);
+$login = $_POST["login"] ?? "";
+$password = $_POST["password"] ?? "";
+$confirm_password = $_POST["reppasword"] ?? "";
 $id = uniqid();
 
 function addUser($login, $password, $confirm_password, $avatarFilename, $id) {
