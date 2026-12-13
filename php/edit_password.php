@@ -1,31 +1,27 @@
 <?php
-session_start();
+require_once __DIR__ . '/auth.php';
+require_login();
 
-$new_pass = $_POST["new_pass"];
-$current_login = $_SESSION["login"];
-
-if (strlen($new_pass) < 4){
-    die("Password must be at least 4 characters long");
-}
-if (strlen($new_pass) > 20){
-    die("Password must be no more than 20 characters long");
+// Only a submitted form can change the password
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    header("Location: ../pages/index.php");
+    exit;
 }
 
-$data = file_get_contents("../data/users.json");
-$users = json_decode($data, true) ?? [];
+$new_password = $_POST["new_pass"] ?? "";
 
-// Find the user with the current login and update the password
-foreach ($users as $key => $user){
-    if ($user["login"] === $current_login){
-        $users[$key]["password"] = password_hash($new_pass, PASSWORD_DEFAULT);
-        break;
-    }
+// Validate password length
+if (strlen($new_password) < 4 || strlen($new_password) > 20) {
+    die("Password must be 4-20 characters long");
 }
 
-// Save data
-$data_to_save = json_encode($users, JSON_PRETTY_PRINT);
-file_put_contents("../data/users.json", $data_to_save);
+$me = current_user();
+$users = listUsers();
 
-// Redirect the user to the main page
-header("location: ../pages/index.php");
-?>
+// Change the password of the current user only
+$i = findUserIndex($users, $me["id"]);
+$users[$i]["password"] = password_hash($new_password, PASSWORD_DEFAULT);
+saveUsers($users);
+
+header("Location: ../pages/index.php");
+exit;

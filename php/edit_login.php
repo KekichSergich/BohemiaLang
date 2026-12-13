@@ -1,40 +1,34 @@
 <?php
-session_start();
+require_once __DIR__ . '/auth.php';
+require_login();
 
-//get the data from the form
-$new_login = $_POST["login"];
-if (strlen($new_login) < 4){
-    die("Login must be at least 4 characters long");
+// Only a submitted form can change the login
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    header("Location: ../pages/index.php");
+    exit;
 }
-if (strlen($new_login) > 20){
-    die("Login must be no more than 20 characters long");
+
+$new_login = $_POST["login"] ?? "";
+
+// Validate login length
+if (strlen($new_login) < 4 || strlen($new_login) > 20) {
+    die("Login must be 4-20 characters long");
 }
-//get the current login from the session
-$current_login = $_SESSION["login"];
 
-//get the list of users
-$data = file_get_contents("../data/users.json");
-$users = json_decode($data, true) ?? [];
+$me = current_user();
+$users = listUsers();
 
-foreach ($users as $key => $user){
-    if ($user["login"] === $current_login) {
-        foreach($users as $key => $user){
-            if ($user["login"] === $new_login){
-                $result = false;
-            } else {
-                $users[$key]["login"] = $new_login;
-                $result = true;
-        break;
-            }
-        }  
+// The login must not belong to another user
+foreach ($users as $user) {
+    if ($user["login"] === $new_login && $user["id"] !== $me["id"]) {
+        die("This login is already taken");
     }
 }
 
-$_SESSION["login"] = $new_login;
-//save data
-$data_to_save = json_encode($users, JSON_PRETTY_PRINT);
-file_put_contents("../data/users.json", $data_to_save);
-// after all code redirects the user to the main page
-header("location: ../pages/index.php");
+// Change the login of the current user only
+$i = findUserIndex($users, $me["id"]);
+$users[$i]["login"] = $new_login;
+saveUsers($users);
 
-?>
+header("Location: ../pages/index.php");
+exit;
