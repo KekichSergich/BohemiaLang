@@ -1,36 +1,32 @@
 <?php
-session_start();
+require_once __DIR__ . '/auth.php';
+require_login();
 
-if (empty($_SESSION["login"])) {
-    header("location: ../pages/sign_in.php");
-} else {
-
-    $name = $_POST["name"];
-    $surname = $_POST["surname"];
-    $date = $_POST["date"];
-    $phone = $_POST["phone"];
-    $email = $_POST["email"];
-    $program = $_POST["programs"];
-
-    $new_application = [
-        "name"      => $name,
-        "surname"   => $surname,
-        "date"      => $date,
-        "phone"     => $phone,
-        "email"     => $email,
-        "programs"  => $program
-    ];
-    
-    $data = file_get_contents("../data/applications.json");
-    $applications = json_decode($data, true) ?? [];
-    
-    // save new application
-    $applications[] = $new_application;
-    
-    // save the list of applications
-    $json_data = json_encode($applications, JSON_PRETTY_PRINT);
-    file_put_contents("../data/applications.json", $json_data);
-    
+// Only a submitted form can create an application
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    header("Location: ../pages/cvut_program.php");
+    exit;
 }
-header("location: ../pages/index.php");
-?>
+
+$me = current_user();
+
+$new_application = [
+    "name"      => $_POST["name"] ?? "",
+    "surname"   => $_POST["surname"] ?? "",
+    "date"      => $_POST["date"] ?? "",
+    "phone"     => $_POST["phone"] ?? "",
+    "email"     => $_POST["email"] ?? "",
+    "programs"  => $_POST["programs"] ?? "",
+    "user_id"   => $me["id"]
+];
+
+$applications_file = __DIR__ . '/../data/applications.json';
+$data = file_get_contents($applications_file);
+$applications = json_decode($data, true) ?? [];
+
+// Save the new application
+$applications[] = $new_application;
+file_put_contents($applications_file, json_encode($applications, JSON_PRETTY_PRINT), LOCK_EX);
+
+header("Location: ../pages/index.php");
+exit;
