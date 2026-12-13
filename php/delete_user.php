@@ -1,37 +1,38 @@
 <?php 
-//start session
-session_start();
+require_once __DIR__ . '/../php/auth.php';
+require_admin();
 
-//get the data from the file and decode it
-$data = file_get_contents("../data/users.json");
-$users = json_decode($data, true);
-
-//check if user_id has the value. if does, then write this value in the new variable
-if (isset($_POST["user_id"])) {
-    $id = $_POST["user_id"];
-} else {
-    echo "ID wasn't found";
+if ($_SERVER["REQUEST_METHOD"] !== "POST"){
+  header("Location: ../pages/users.php");
+  exit;
 }
 
-//delete user from the array if it was found by id
-$index_to_delete = null;
-foreach($users as $index => $user){
-    if ($user["id"] === $id){
-        $index_to_delete = $index;
-        break;
+$id = $_POST["user_id"];
+$page = (int)($_POST["page"] ?? 1);
+
+// An admin cannot delete themselves
+if ($id !== current_user()["id"]){
+    $users = listUsers();
+    $i = findUserIndex($users, $id);
+    error_log("delete: id=$id, index=" . var_export($i, true));
+
+    if ($i !== null){
+        $avatar = $users[$i]["avatar"] ?? "";
+        $avatar_path = __DIR__ . '/../data/uploads/' . $avatar;
+        error_log("delete: avatar='$avatar', path=$avatar_path");
+        error_log("delete: file_exists=" . var_export(file_exists($avatar_path), true));
+
+        if ($avatar !== "" && file_exists($avatar_path)){
+            $ok = unlink($avatar_path);
+            error_log("delete: unlink=" . var_export($ok, true));
+        }
+
+        unset($users[$i]);
+        saveUsers($users);
+        error_log("delete: users left=" . count($users));
     }
 }
-if (isset($index_to_delete)) {
-    unset($users[$index_to_delete]);
-}
-// reindex the array
-$users = array_values($users);
-//save users
-$users_to_save = json_encode($users, JSON_PRETTY_PRINT);
-file_put_contents("../data/users.json", $users_to_save);
 
-//// after all code redirects the user to the page he/she was on 
-$users_list_page = isset($_SERVER['HTTP_REFERER']) ? $_SERVER['HTTP_REFERER'] : '../pages/users.php';
-header("location: $users_list_page");
-
+header("Location: ../pages/users.php?=" . $page);
+exit;
 ?>
