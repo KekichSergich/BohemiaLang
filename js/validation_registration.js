@@ -1,7 +1,7 @@
 // LOGIN
 
 const errorMessageLoginArea = document.getElementById("login_error_text");
-const errorMessageAvatarArea = document.getElementById("errorMessageAvatarArea");
+const errorMessageAvatarArea = document.getElementById("avatar_error_text");
 var loginInput = document.getElementById("login");
 var submitButton = document.getElementById("submitButton");
 var form = document.getElementById("form");
@@ -22,8 +22,8 @@ async function checkLogin(){
 }
 // check the avatar
 function checkAvatar() {
-    var avatar = document.getElementById("file").value;
-    var avatarInput = document.getElementById("file");
+    var avatar = document.getElementById("avatar").value;
+    var avatarInput = document.getElementById("avatar");
     var allowedExtensions = ["jpg", "jpeg", "png"];
     var avatarFileExtension = avatar.split('.').pop().toLowerCase();
 
@@ -76,8 +76,8 @@ async function checkIfLoginExists(login){
 
 // PASSWORDS
 
-const errorMessageRepassArea = document.getElementById("repass_error_text");
-const errorMessagePassArea = document.getElementById("pass_error_text");
+const errorMessageRepassArea = document.getElementById("reppasword_error_text");
+const errorMessagePassArea = document.getElementById("password_error_text");
 var reppaswordInput = document.getElementById("reppasword");
 
 reppaswordInput.addEventListener("keyup", checkPassword);

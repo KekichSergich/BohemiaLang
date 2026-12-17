@@ -86,3 +86,18 @@ function require_admin(){
     exit;
   }
 }
+
+// Save form errors and entered values until the next page load (flash message)
+function set_form_state($form, $errors, $old){
+  $_SESSION["forms"][$form] = [
+    "errors" => $errors,
+    "old" => $old
+  ];
+}
+
+//take the saved form state and remove it, so it is hsown only once
+function take_form_state($form){
+  $state = $_SESSION["forms"][$form] ?? null;
+  unset($_SESSION["forms"][$form]);
+  return $state ?? ["errors" => [], "old" => []];
+}

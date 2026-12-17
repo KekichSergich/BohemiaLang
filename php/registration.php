@@ -10,67 +10,82 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 $login = $_POST["login"] ?? "";
 $password = $_POST["password"] ?? "";
 $confirm_password = $_POST["reppasword"] ?? "";
-$id = uniqid();
+$avatar = $_FILES["avatar"] ?? null;
 
-function addUser($login, $password, $confirm_password, $avatarFilename, $id) {
-    // get a list of our users
-    $allUsers = listUsers();
+/**
+ * Create a new user and save them to users.json.
+ *
+ * @param string $login           User's login (already validated).
+ * @param string $password        Plain password; only its hash is stored.
+ * @param string $avatar_filename File name of the saved avatar.
+ * @param string $id              Unique id of the user.
+ * @return void
+ */
+function addUser($login, $password, $avatar_filename, $id) {
+    $users = listUsers();
 
-    if (strlen($login) < 4) {
-        die("Login must be at least 4 characters long");
-    }
-    if (strlen($password) < 4) {
-        die("Password must be at least 4 characters long");
-    }
-    if ($password != $confirm_password) {
-        die("Your passwords are different! Try again!");
-    }
-    if (!empty($allUsers)) {
-        foreach ($allUsers as $user) {
-            if ($user['login'] == $login) {
-                echo "Login already exist";
-                exit;
-            }
-        } 
-    }
-
-    // create new user
-    $new_user = [
-        "login"          => $login, 
-        "password"       => password_hash($password, PASSWORD_DEFAULT), 
-        "avatar"         => $avatarFilename,
-        "id"             => $id,
-        'role'           => ROLE_USER
+    $users[] = [
+        "login"    => $login,
+        "password" => password_hash($password, PASSWORD_DEFAULT),
+        "avatar"   => $avatar_filename,
+        "id"       => $id,
+        "role"     => ROLE_USER
     ];
 
-    // add new user to the list
-    $allUsers[] = $new_user;
+    saveUsers($users);
+}
 
-    // save list of users after adding new one 
-    saveUsers($allUsers);
+// Collect all errors: field name => message
+$errors = [];
+
+// Login: length and uniqueness
+if (strlen($login) < 4 || strlen($login) > 20) {
+    $errors["login"] = "Login must be 4-20 characters long";
+} else {
+    foreach (listUsers() as $user) {
+        if ($user["login"] === $login) {
+            $errors["login"] = "This login already exists";
+            break;
+        }
+    }
+}
+
+// Password: length and confirmation
+if (strlen($password) < 4 || strlen($password) > 20) {
+    $errors["password"] = "Password must be 4-20 characters long";
+}
+if ($password !== $confirm_password) {
+    $errors["reppasword"] = "Passwords do not match";
 }
 
 // Save the avatar
-$file_folder = '../data/uploads/';
-$avatarFilename = "";
-
-if ($_FILES["avatar"]["error"] != UPLOAD_ERR_NO_FILE) {
-    $avatarFileExtension = pathinfo(basename($_FILES["avatar"]["name"]), PATHINFO_EXTENSION);
-
-    // validate avatar file extension
-    if (!(in_array(strtolower($avatarFileExtension), ["jpg", "jpeg", "png"]))) {
-        die("Avatar must be only jpeg, jpg or png");
+// Avatar: required, uploaded without errors, a real JPG or PNG image
+$extension = "";
+if ($avatar === null || $avatar["error"] === UPLOAD_ERR_NO_FILE) {
+    $errors["avatar"] = "Please choose an avatar";
+} elseif ($avatar["error"] !== UPLOAD_ERR_OK) {
+    $errors["avatar"] = "The avatar could not be uploaded, try again";
+} else {
+    $extension = strtolower(pathinfo($avatar["name"], PATHINFO_EXTENSION));
+    if (!in_array($extension, ["jpg", "jpeg", "png"], true) || getimagesize($avatar["tmp_name"]) === false) {
+        $errors["avatar"] = "Avatar must be a JPG or PNG image";
     }
-
-    $avatarFilename = $id . "." . $avatarFileExtension;
-    move_uploaded_file($_FILES["avatar"]["tmp_name"], $file_folder . $avatarFilename);
-
 } 
 
-addUser($login, $password, $confirm_password, $avatarFilename, $id);
+// Something is wrong: go back to the form with the errors and the entered login
+if (!empty($errors)) {
+    set_form_state("sign_up", $errors, ["login" => $login]);
+    header("Location: ../pages/sign_up.php");
+    exit;
+}
 
-// The new user is saved: log them in by id
+// Everything is valid: now save the avatar and the user
+$id = uniqid();
+$avatar_filename = $id . "." . $extension;
+move_uploaded_file($avatar["tmp_name"], __DIR__ . '/../data/uploads/' . $avatar_filename);
+
+addUser($login, $password, $avatar_filename, $id);
 log_in_user($id);
 
-header("location: ../pages/index.php");
-exit; 
+header("Location: ../pages/index.php");
+exit;
