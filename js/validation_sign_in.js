@@ -1,35 +1,54 @@
-const errorMessageLoginArea = document.getElementById("login_error_text");
-var loginInput = document.getElementById("login");
-var submitButton = document.getElementById("submitButton");
-var form = document.querySelector("form");
+/**
+ * Client-side check of the sign-in form.
+ *
+ * Before the form is sent, asks the server (validation_sign_in.php)
+ * whether the login and password are correct and shows an error
+ * without reloading the page. The server checks the data again
+ * in sign_in_process.php, so this script is only a convenience.
+ */
 
+const errorMessageArea = document.getElementById("form_error_text");
+const form = document.getElementById("form");
 
-
+// Send the form only after the login and password have been checked
 form.addEventListener("submit", async function(event){
     event.preventDefault();
-    let checkUserResult = await checkUser();
+    const checkUserResult = await checkUser();
 
-    if (checkUserResult == true){
+    if (checkUserResult === true){
         form.submit();
     }
-})
+});
 
-
+/**
+ * Check the entered login and password and show an error if they are wrong.
+ *
+ * @returns {Promise<boolean>} True if the form can be sent, false otherwise.
+ */
 async function checkUser(){
-    var login = document.getElementById("login").value;
-    var password = document.getElementById("password").value;
+    const login = document.getElementById("login").value;
+    const password = document.getElementById("password").value;
 
-    let userExists = await checkIfUserExists(login, password);
-    console.log(userExists);
-    if (userExists == false){
-        errorMessageLoginArea.innerText = "Your login or password is not correct!";
+    const userExists = await checkIfUserExists(login, password);
+    if (userExists === false){
+        errorMessageArea.innerText = "Incorrect login or password";
         return false;
     } else {
-        errorMessageLoginArea.innerText = "";
+        errorMessageArea.innerText = "";
         return true;
     }
 }
 
+/**
+ * Ask the server whether a user with this login and password exists.
+ *
+ * If the request fails (e.g. the server does not respond), returns true,
+ * so the form is sent anyway and the server decides.
+ *
+ * @param {string} login    Entered login.
+ * @param {string} password Entered password.
+ * @returns {Promise<boolean>} True if the login and password are correct (or the check failed).
+ */
 async function checkIfUserExists(login, password){
     return fetch("../php/validation_sign_in.php", {
         method: "POST",
@@ -39,29 +58,13 @@ async function checkIfUserExists(login, password){
         body: JSON.stringify({login, password})
     })
     .then(response => {
-        if(!response.ok){
-            throw new Error("Error during singing in");
+        if (!response.ok){
+            throw new Error("Error during signing in");
         }
         return response.json();
     })
     .catch(error => {
-        console.log(`Error during signing in ${error}`);
-        return false;
+        console.log(`Error during signing in: ${error}`);
+        return true;   // let the server check the login and password itself
     });
 }
-
-// async function signIn() {
-//     let login = "Nikita"; // Замените на фактический логин
-//     let password = "1111"; // Замените на фактический пароль
-
-//     let result = await checkIfUserExists(login, password);
-
-//     if (result == true) {
-//         console.log("Login successful. Login:", login);
-//     } else {
-//         console.log("Login unsuccessful");
-//     }
-// }
-
-// // Вызов функции signIn
-// signIn();

@@ -28,6 +28,12 @@ function findUserByLogin($login, $users) {
     return null;
 }
 
+if ($login === "" && $password === ""){
+    set_form_state("sign_in", ["form" => "Please, eneter your login and password"], ["login" => $login]);
+    header("Location: ../pages/sign_in.php");
+    exit;
+}
+
 // function which is searching the user with the same login in list of users
 $user = findUserByLogin($login, $users);
 
@@ -38,5 +44,7 @@ if ($user && password_verify($password, $user["password"])) {
     header("location: ../pages/index.php");
     exit;
 } else { 
-    echo "Incorrect login or password";
+    set_form_state("sign_in", ["form" => "Incorrect login or password"], ["login" => $login]);
+    header("Location: ../pages/sign_in.php");
+    exit;
 }

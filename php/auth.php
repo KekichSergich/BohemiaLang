@@ -1,25 +1,60 @@
 <?php
+/**
+ * Authentication and user storage module.
+ *
+ * The only place that works with the session and with data/users.json.
+ * Every page and form handler includes this file first (require_once)
+ * and uses its functions instead of touching $_SESSION or the file directly.
+ */
+
+// Start the session only if it is not running yet
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+/** Absolute path to the users storage (works from both pages/ and php/). */
 const USER_FILE = __DIR__ . '/../data/users.json';
+
+/** Role of a regular registered user. */
 const ROLE_USER = 'user';
+
+/** Role of an administrator. */
 const ROLE_ADMIN = 'admin';
 
-// get users form json file: decode the file 
+/**
+ * Load all users from users.json.
+ *
+ * @return array List of users; an empty array if the file is empty or invalid.
+ */
 function listUsers(){
   $data = file_get_contents(USER_FILE);
   return json_decode($data, true) ?? [];
 }
 
-// save list of users: encode the list in json format, then out this encoded list in the file
+/**
+ * Save the list of users to users.json.
+ *
+ * The array is re-indexed with array_values() so it is always saved
+ * as a JSON list (after unset() the indexes would have gaps).
+ * LOCK_EX prevents two requests from writing the file at the same time.
+ *
+ * @param array $users List of users to save.
+ * @return void
+ */
 function saveUsers($users){
   $json_data = json_encode(array_values($users), JSON_PRETTY_PRINT);
   file_put_contents(USER_FILE, $json_data, LOCK_EX);
 }
 
-//return logged-in user or null for guest
+/**
+ * Return the user who is currently signed in.
+ *
+ * The user is always read fresh from users.json by the id stored in the session,
+ * so changes of login or role take effect immediately. If the user has been
+ * deleted while signed in, the session is cleared and they become a guest.
+ *
+ * @return array|null The current user, or null for a guest.
+ */
 function current_user(){
   if (!isset($_SESSION["user_id"])){
     return null;
@@ -33,28 +68,54 @@ function current_user(){
     }
   }
 
-  $_SESSION = [];            
+  $_SESSION = [];
   return null;
 }
 
-// stores only user's id the session after sign-in or registration
+/**
+ * Log the user in.
+ *
+ * Regenerates the session id (protection against session fixation)
+ * and stores only the user's id in the session; login, avatar and role
+ * are always read from users.json by this id.
+ *
+ * @param string $id Id of the user who has just signed in or registered.
+ * @return void
+ */
 function log_in_user($id){
   session_regenerate_id(true);
   $_SESSION["user_id"] = $id;
 }
 
+/**
+ * Find the position of a user in the list by id.
+ *
+ * The index is needed to change or delete the user in the array itself,
+ * e.g. $users[$i]["role"] = ROLE_ADMIN or unset($users[$i]).
+ *
+ * @param array  $users List of users (from listUsers()).
+ * @param string $id    Id of the user to find.
+ * @return int|null Index of the user in the array, or null if there is no such user.
+ */
 function findUserIndex($users, $id){
   foreach($users as $index => $user){
     if ($user["id"] === $id){
       return $index;
-    } 
+    }
   }
   return null;
 }
 
+/**
+ * Check whether the current user is an administrator.
+ *
+ * Users without the "role" field are treated as regular users.
+ *
+ * @return bool True if a user is signed in and has the admin role.
+ */
 function is_admin(){
   $user = current_user();
-  
+
   if($user === null){
     return false;
   } else {
@@ -67,6 +128,14 @@ function is_admin(){
   }
 }
 
+/**
+ * Allow only signed-in users to continue.
+ *
+ * Call it at the top of a page or handler. A guest is redirected
+ * to the sign-in page and the script stops.
+ *
+ * @return void
+ */
 function require_login(){
   $user = current_user();
 
@@ -76,10 +145,16 @@ function require_login(){
   }
 }
 
+/**
+ * Allow only administrators to continue.
+ *
+ * Call it at the top of a page or handler. A guest is redirected
+ * to the sign-in page, a regular user to the main page; the script stops.
+ *
+ * @return void
+ */
 function require_admin(){
-  $user = current_user();
-
-  require_login();   
+  require_login();
 
   if (!is_admin()){
     header("Location: ../pages/index.php");
@@ -87,7 +162,16 @@ function require_admin(){
   }
 }
 
-// Save form errors and entered values until the next page load (flash message)
+/**
+ * Save the state of a form until the next page load (flash message).
+ *
+ * Used by a form handler before redirecting back to the form page.
+ *
+ * @param string $form   Name of the form, e.g. "sign_up" or "sign_in".
+ * @param array  $errors Error messages: field name => message.
+ * @param array  $old    Values entered by the user to fill the form again: field name => value.
+ * @return void
+ */
 function set_form_state($form, $errors, $old){
   $_SESSION["forms"][$form] = [
     "errors" => $errors,
@@ -95,7 +179,13 @@ function set_form_state($form, $errors, $old){
   ];
 }
 
-//take the saved form state and remove it, so it is hsown only once
+/**
+ * Take the saved state of a form and remove it from the session,
+ * so the errors are shown only once.
+ *
+ * @param string $form Name of the form, e.g. "sign_up" or "sign_in".
+ * @return array Array with keys "errors" and "old"; both are empty if nothing was saved.
+ */
 function take_form_state($form){
   $state = $_SESSION["forms"][$form] ?? null;
   unset($_SESSION["forms"][$form]);

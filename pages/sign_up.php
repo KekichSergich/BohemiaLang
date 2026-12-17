@@ -36,7 +36,7 @@ $old = $state["old"];
                     class="<?php echo isset($errors["login"]) ? "invalid" : ""; ?>">
                 <div class="error_text" id="login_error_text"><?php echo htmlspecialchars($errors["login"] ?? ""); ?></div>
             </div>
-
+ 
             <div class="input_container">
                 <div class="label_title">
                     <label for="password">Password</label>
