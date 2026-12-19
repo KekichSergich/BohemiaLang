@@ -52,29 +52,41 @@ if ($user !== null){
             <?php endif; ?>
         </div>
 
-        <!-- Modal window: edit login / password -->
+        <?php if ($user !== null): ?>
+        <!-- Modal window: edit login / password (only for signed-in users) -->
         <div id="myModal" class="modal">
-            <div class="modal-content">
-                <nav>
-                    <button id="edit_login_button">Edit login</button>
-                    <button id="edit_password_button">Edit password</button>
-                    <span class="close">&times;</span>
-                </nav>
+            <div class="modal_panel" role="dialog" aria-modal="true" aria-labelledby="edit_title">
+                <button type="button" class="modal_close close" aria-label="Close">&times;</button>
+                <h2 class="modal_title" id="edit_title">Edit profile</h2>
+                <p class="modal_lead">Change the login you sign in with or set a new password.</p>
 
-                <form id="edit_login" action="../php/edit_login.php" method="post">
-                    <label for="login">Edit login:</label>
-                    <input type="text" id="login" name="login" value="<?php echo htmlspecialchars($current_login ?? ""); ?>" required>
-                    <input type="submit" id="loginSubmit" class="submitModal" value="Save login">
+                <div class="modal_tabs">
+                    <button type="button" id="edit_login_button" class="modal_tab is_active" aria-pressed="true">Login</button>
+                    <button type="button" id="edit_password_button" class="modal_tab" aria-pressed="false">Password</button>
+                </div>
+
+                <form id="edit_login" class="modal_form tab_panel is_active" action="../php/edit_login.php" method="post">
+                    <div class="field">
+                        <label for="login">New login</label>
+                        <input type="text" id="login" name="login" autocomplete="username" required
+                               value="<?php echo htmlspecialchars($current_login ?? ""); ?>">
+                        <p class="field_hint">4 to 20 characters</p>
+                    </div>
                     <div class="errorTextModal" id="errorLogin"></div>
+                    <input type="submit" id="loginSubmit" class="modal_submit" value="Save login">
                 </form>
 
-                <form id="edit_password" action="../php/edit_password.php" method="post">
-                    <label for="new_pass">New password:</label>
-                    <input type="password" id="new_pass" name="new_pass" required>
+                <form id="edit_password" class="modal_form tab_panel" action="../php/edit_password.php" method="post">
+                    <div class="field">
+                        <label for="new_pass">New password</label>
+                        <input type="password" id="new_pass" name="new_pass" autocomplete="new-password" required>
+                        <p class="field_hint">4 to 20 characters</p>
+                    </div>
                     <div class="errorTextModal" id="errorPass"></div>
-                    <input type="submit" class="submitModal" id="passSubmit" value="Save Changes">
+                    <input type="submit" id="passSubmit" class="modal_submit" value="Save password">
                 </form>
             </div>
         </div>
+        <?php endif; ?>
     </div>
 </header>

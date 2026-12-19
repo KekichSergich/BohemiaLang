@@ -142,77 +142,57 @@
                         <h3 class="h3_text_course_box">930</h3>
                     </div>
                 </div>         
-                <button class="button_course_box" id="submitButton">Registration</button>
-                <div class="modal_window" id="modal_window">
-                    <div class="modal_content_container">
-                        <h1>Registration form</h1>
-                        <span id="close">x</span>
-                        <form action="../php/register_program_form.php" id="form-course" method="post">
-                            <label for="name">Name:</label>
-                            <input type="text" name="name" id="name" required>
-                            <label for="surname">Surname:</label>
-                            <input type="text" name="surname" id="surname" required>
-                            <label for="date">Date of birth:</label>
-                            <input type="date" name="date" id="date" required>
-                            <label for="phone">Telephone number:</label>
-                            <input type="tel" name="phone" id="phone" required>
-                            <label for="email">Email:</label>
-                            <input type="email" name="email" id="email" required>
-                            <label for="program">Choose your program:</label>
-                            <select name="programs" id="program">
-                                <option value="technical program">Technical program</option>
-                                <option value="economical program">Economics program</option>
-                                <option value="humanitarian program">Humanitarian program</option>
-                                <option value="medical program">Medical program</option>
-                                <option value="art program">Art program</option>
-                            </select>
-                            <input type="submit" id="sumbitButtonForm" value="Register">
-                        </form>
-                    </div>
-                </div>
-                <div id="successMessage" class="success-message">Application submitted successfully!</div>
-            </div>            
-        </main>
-        <footer>
-            <div class="content container">
-                <ul class="left">
-                    <li>
-                        <a href="programs.php" class="title">Our programs</a>
-                        <a href="cvut_program.php">Technical program</a>
-                        <a href="working.html">Economics program</a>
-                        <a href="working.html">Humanitarian program</a>
-                        <a href="working.html">Medical program</a>
-                        <a href="working.html">Art program</a>
-                    </li>
-                    <li>
-                        <a href="working.html" class="title">Holidays in Czech Republic</a>
-                        <a href="working.html">Summer holidays</a>
-                        <a href="working.html">Winter holidays</a>
-                    </li>
-                    <li>
-                        <a href="working.html" class="title">About us</a>
-                    </li>
-                </ul>
-                <ul class="right">
-                    <li>
-                        <h3>Contact us</h3>
-                    </li>
-                    <li>
-                        <h3 id="info">info@bohemia_language_school.com</h3>
-                    </li>
-                    <li>
-                        <h3>Follow us on</h3>
-                    </li>
-                    <li class="socail">
-                        <a href="https://www.facebook.com/"><img src="../images/footer/facebook.png" alt="facebook"></a>
-                        <a href="https://www.instagram.com/"><img src="../images/footer/instagram.png" alt="instagram"></a>
-                        <a href="https://web.telegram.org/"><img src="../images/footer/telegram.png" alt="telegram"></a>
-                        <a href="https://twitter.com/"><img src="../images/footer/twitter.png" alt="twitter"></a>
-                    </li>
-                </ul>
+                <button type="button" class="button_course_box" id="submitButton">Apply</button>
             </div>
-        </footer>
+        </main>
+
+        <!-- Modal window: apply for a program (opened by the "Apply" button) -->
+        <div class="modal" id="modal_window">
+            <div class="modal_panel modal_panel_program" role="dialog" aria-modal="true" aria-labelledby="apply_title">
+                <button type="button" class="modal_close" id="close" aria-label="Close">&times;</button>
+                <h2 class="modal_title" id="apply_title">Apply for a program</h2>
+                <p class="modal_lead">Fill in your details and choose the program. All fields are required.</p>
+                <form action="../php/register_program_form.php" id="form-course" class="modal_form" method="post">
+                    <div class="field_row">
+                        <div class="field">
+                            <label for="name">Name</label>
+                            <input type="text" name="name" id="name" autocomplete="given-name" required>
+                        </div>
+                        <div class="field">
+                            <label for="surname">Surname</label>
+                            <input type="text" name="surname" id="surname" autocomplete="family-name" required>
+                        </div>
+                    </div>
+                    <div class="field_row">
+                        <div class="field">
+                            <label for="date">Date of birth</label>
+                            <input type="date" name="date" id="date" autocomplete="bday" required>
+                        </div>
+                        <div class="field">
+                            <label for="phone">Phone number</label>
+                            <input type="tel" name="phone" id="phone" autocomplete="tel" placeholder="+420 123 456 789" required>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="email">Email</label>
+                        <input type="email" name="email" id="email" autocomplete="email" required>
+                    </div>
+                    <div class="field">
+                        <label for="program">Program</label>
+                        <select name="programs" id="program">
+                            <option value="technical program">Technical program</option>
+                            <option value="economical program">Economics program</option>
+                            <option value="humanitarian program">Humanitarian program</option>
+                            <option value="medical program">Medical program</option>
+                            <option value="art program">Art program</option>
+                        </select>
+                    </div>
+                    <input type="submit" id="sumbitButtonForm" class="modal_submit" value="Send application">
+                </form>
+            </div>
+        </div>
+
+        <?php require __DIR__ . '/../includes/footer.php'; ?>
         <script src="../js/course_modal.js"></script>
-        <script src="../js/modal.js"></script>
     </body>
 </html>

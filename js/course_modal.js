@@ -1,60 +1,45 @@
+/**
+ * "Apply for a program" window on the program page.
+ *
+ * Opens for signed-in users; guests are sent to create an account first.
+ * Closes with the close button, a click outside the window or Escape.
+ */
 document.addEventListener('DOMContentLoaded', function() {
-    var submitButton = document.getElementById("submitButton");
-    // var sumbitButtonForm = document.getElementById("sumbitButtonForm");
-    var modal_window = document.getElementById("modal_window");
-    var close_button = document.getElementById("close");
-    // var successMessage = document.getElementById("successMessage");
-    // var formCourse = document.getElementById("form-course");
+    const openButton = document.getElementById("submitButton");
+    const modalWindow = document.getElementById("modal_window");
+    const closeButton = document.getElementById("close");
 
-    submitButton.addEventListener('click', function() {
-        let login = document.getElementById("h4_login");
-        if (!login){
-            alert("You have to be registered!");
+    /**
+     * Close the application window.
+     *
+     * @returns {void}
+     */
+    function closeModal() {
+        modalWindow.classList.remove("is_open");
+    }
+
+    openButton.addEventListener('click', function() {
+        // The user's login is shown in the header only when someone is signed in
+        if (!document.getElementById("h4_login")) {
+            alert("Create an account or sign in to apply for a program.");
             window.location.href = "sign_up.php";
-        } else {
-            modal_window.style.display = 'block';
+            return;
+        }
+        modalWindow.classList.add("is_open");
+        document.getElementById("name").focus();
+    });
+
+    closeButton.addEventListener('click', closeModal);
+
+    modalWindow.addEventListener('click', function(event) {
+        if (event.target === modalWindow) {
+            closeModal();
         }
     });
-    close_button.addEventListener('click', function(){
-        modal_window.style.display = 'none';
-    });
-    window.addEventListener('click', function(event){
-        if (event.target == modal_window){
-            modal_window.style.display = 'none';
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === "Escape") {
+            closeModal();
         }
     });
-
-    // formCourse.addEventListener('submit', function(event) {
-    //     event.preventDefault();
-    //     let name = document.getElementById("name").value;
-    //     let surname = document.getElementById("surname").value;
-    //     let date = document.getElementById("date").value;
-    //     let phone = document.getElementById("phone").value;
-    //     let email = document.getElementById("email").value;
-
-    //     let formData = new FormData();
-    //     formData.append('name', name);
-    //     formData.append('surname', surname);
-    //     formData.append('date', date);
-    //     formData.append('phone', phone);
-    //     formData.append('email', email);
-    //     console.log(formData);
-    //     var xhr = new XMLHttpRequest();
-    //     xhr.open('POST', "../php/register_program_form.php", true);
-    //     xhr.onload = function() {
-    //         if (xhr.status === 200) {
-    //             modal_window.style.display = 'none';
-    //             successMessage.style.display = 'block';
-    //         }
-    //     };
-    //     console.log(formData);
-    //     xhr.send(formData);
-    // });
-
-    // window.addEventListener('click', function(event){
-    //     if (event.target == successMessage){
-    //         successMessage.style.display = 'none';
-    //     }
-    // });
-
-})
+});

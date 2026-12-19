@@ -1,50 +1,125 @@
+/**
+ * "Edit profile" window in the site header.
+ *
+ * Switches between the Login and Password forms, checks the new login
+ * (length, not taken) and the new password (length) before sending.
+ * The window exists only for signed-in users.
+ */
 document.addEventListener('DOMContentLoaded', function() {
-    var editButton = document.getElementById('editButton');
-    var modal = document.getElementById('myModal');
-    var closeButton = document.getElementsByClassName('close')[0];
-    var editLoginButton = document.getElementById('edit_login_button');
-    var editPasswordBbutton = document.getElementById('edit_password_button');
-    var loginForm = document.getElementById("edit_login");
+    const modal = document.getElementById('myModal');
+    if (!modal) {
+        return; // guest: there is no Edit profile window on the page
+    }
 
-    var errorLoginArea = document.getElementById("errorLogin");
-    var errorPassArea = document.getElementById("errorPass");
-    var loginInput = document.getElementById("login");
+    const editButton = document.getElementById('editButton');
+    const closeButton = modal.querySelector('.modal_close');
+    const loginTab = document.getElementById('edit_login_button');
+    const passwordTab = document.getElementById('edit_password_button');
+    const loginForm = document.getElementById("edit_login");
+    const passForm = document.getElementById("edit_password");
+    const loginInput = document.getElementById("login");
+    const passwordInput = document.getElementById("new_pass");
+    const errorLoginArea = document.getElementById("errorLogin");
+    const errorPassArea = document.getElementById("errorPass");
 
-    // Event listener for the login input to check the length of the login
+    // OPEN / CLOSE
+
+    /**
+     * Close the Edit profile window.
+     *
+     * @returns {void}
+     */
+    function closeModal() {
+        modal.classList.remove('is_open');
+    }
+
+    editButton.addEventListener('click', function() {
+        modal.classList.add('is_open');
+        showTab(loginTab, loginForm);
+    });
+
+    closeButton.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', function(event) {
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+
+    document.addEventListener('keydown', function(event) {
+        if (event.key === "Escape") {
+            closeModal();
+        }
+    });
+
+    // TABS
+
+    /**
+     * Show one form (Login or Password) and mark its tab as active.
+     *
+     * @param {HTMLElement} tab  The tab button that was chosen.
+     * @param {HTMLElement} form The form that belongs to this tab.
+     * @returns {void}
+     */
+    function showTab(tab, form) {
+        [loginTab, passwordTab].forEach(function(t) {
+            t.classList.remove('is_active');
+            t.setAttribute('aria-pressed', 'false');
+        });
+        [loginForm, passForm].forEach(function(f) {
+            f.classList.remove('is_active');
+        });
+        tab.classList.add('is_active');
+        tab.setAttribute('aria-pressed', 'true');
+        form.classList.add('is_active');
+        form.querySelector('input').focus();
+    }
+
+    loginTab.addEventListener('click', function() {
+        showTab(loginTab, loginForm);
+    });
+    passwordTab.addEventListener('click', function() {
+        showTab(passwordTab, passForm);
+    });
+
+    // LOGIN
+
     loginInput.addEventListener("keyup", checkLogin);
 
-    // Event listener for the login form submission
     loginForm.addEventListener("submit", async function(event) {
-        event.preventDefault(); 
-
-        // Check the login before submitting the form
-        let result = await checkLogin();
-        if (result === true){
+        event.preventDefault();
+        if (await checkLogin() === true) {
             loginForm.submit();
         }
-
     });
-    // Asynchronous function to check the length of the login
+
+    /**
+     * Check the new login: 4-20 characters and not taken by another user.
+     *
+     * @returns {Promise<boolean>} True if the login can be saved.
+     */
     async function checkLogin() {
-        var login = loginInput.value;
-        let result = false;
-        let loginExists = await checkIfLoginExists(login);
+        const login = loginInput.value;
 
         if (login.length < 4 || login.length > 20) {
-            errorLoginArea.innerText = "Login must be between 4 and 20 characters";
-            result = false;
-        } else if (loginExists === true) {
-            errorLoginArea.innerText = "This login is already taken!";
-            result = false;
-        } else {
-            errorLoginArea.innerText = "";
-            result = true;
+            errorLoginArea.innerText = "Login must be 4-20 characters long";
+            return false;
         }
-        return result
+        if (await checkIfLoginExists(login) === true) {
+            errorLoginArea.innerText = "This login is already taken";
+            return false;
+        }
+        errorLoginArea.innerText = "";
+        return true;
     }
-    
 
-    async function checkIfLoginExists(login){
+    /**
+     * Ask the server whether this login is already used.
+     *
+     * @param {string} login Login to check.
+     * @returns {Promise<boolean>} True if the login exists (false if the check failed).
+     */
+    async function checkIfLoginExists(login) {
         return fetch("../php/validation_registration.php", {
             method: "POST",
             headers: {
@@ -53,71 +128,40 @@ document.addEventListener('DOMContentLoaded', function() {
             body: JSON.stringify(login)
         })
         .then(response => {
-            if (!response.ok){
+            if (!response.ok) {
                 throw new Error("Error during checking login");
             }
             return response.json();
         })
         .catch(error => {
-            console.log(`Error during login checking ${error}`);
+            console.log(`Error during login checking: ${error}`);
             return false;
         });
-    } 
+    }
 
-// PASWORD
+    // PASSWORD
 
-    var passForm = document.getElementById("edit_password");    
-    var repPasswordInput = document.getElementById("new_pass");
+    passwordInput.addEventListener("keyup", checkPassword);
 
-    passForm.addEventListener('submit', async function(event){
+    passForm.addEventListener('submit', function(event) {
         event.preventDefault();
-        let result = await checkPassword();
-        
-        if (result === true){
+        if (checkPassword() === true) {
             passForm.submit();
         }
-    });   
+    });
 
-    // Event listener for the repeat password input to check its length
-    repPasswordInput.addEventListener("keyup", checkPassword);
-
-    // Function to check the length of the repeat password
-    async function checkPassword() {
-        var repPassword = repPasswordInput.value;
-        if (repPassword.length < 4 || repPassword.length > 20) {
-            errorPassArea.innerText = "Password must be between 4 and 20 characters";
+    /**
+     * Check the new password: 4-20 characters.
+     *
+     * @returns {boolean} True if the password can be saved.
+     */
+    function checkPassword() {
+        const password = passwordInput.value;
+        if (password.length < 4 || password.length > 20) {
+            errorPassArea.innerText = "Password must be 4-20 characters long";
             return false;
-        } else {
-            errorPassArea.innerText = "";
-            return true;
         }
+        errorPassArea.innerText = "";
+        return true;
     }
-
-
-    // Show the modal when the edit button is clicked
-    if (editButton){
-        editButton.addEventListener('click', function() {
-            modal.style.display = 'block';
-        });
-    }
-    
-    editLoginButton.addEventListener('click', function() {
-        loginForm.style.display = 'flex';
-        passForm.style.display = 'none';
-    });
-    editPasswordBbutton.addEventListener('click', function() {
-        loginForm.style.display = 'none';
-        passForm.style.display = 'flex';
-    });
-    // Close the modal when the close button (×) is clicked
-    closeButton.addEventListener('click', function() {
-        modal.style.display = 'none';
-    });
-
-    // Close the modal if the user clicks outside the modal content
-    window.addEventListener('click', function(event) {
-        if (event.target === modal) {
-            modal.style.display = 'none';
-        }
-    });
 });
