@@ -8,11 +8,20 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit;
 }
 
+// Where to go back: only one of our pages that have the Edit window
+$allowed_pages = ["index.php", "programs.php", "cvut_program.php", "users.php"];
+$return_to = $_POST["return_to"] ?? "index.php";
+if (!in_array($return_to, $allowed_pages, true)) {
+    $return_to = "index.php";
+}
+
 $new_login = $_POST["login"] ?? "";
 
 // Validate login length
 if (strlen($new_login) < 4 || strlen($new_login) > 20) {
-    die("Login must be 4-20 characters long");
+    set_form_state("edit_login", ["login" => "Login must be 4-20 characters long"], ["login" => $new_login]);
+    header("Location: ../pages/" . $return_to);
+    exit;
 }
 
 $me = current_user();
@@ -21,7 +30,9 @@ $users = listUsers();
 // The login must not belong to another user
 foreach ($users as $user) {
     if ($user["login"] === $new_login && $user["id"] !== $me["id"]) {
-        die("This login is already taken");
+        set_form_state("edit_login", ["login" => "This login is already taken"], ["login" => $new_login]);
+        header("Location: ../pages/" . $return_to);
+        exit;
     }
 }
 
@@ -30,5 +41,5 @@ $i = findUserIndex($users, $me["id"]);
 $users[$i]["login"] = $new_login;
 saveUsers($users);
 
-header("Location: ../pages/index.php");
+header("Location: ../pages/" . $return_to);
 exit;

@@ -8,11 +8,20 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit;
 }
 
+// Where to go back: only one of our pages that have the Edit window
+$allowed_pages = ["index.php", "programs.php", "cvut_program.php", "users.php"];
+$return_to = $_POST["return_to"] ?? "index.php";
+if (!in_array($return_to, $allowed_pages, true)) {
+    $return_to = "index.php";
+}
+
 $new_password = $_POST["new_pass"] ?? "";
 
 // Validate password length
 if (strlen($new_password) < 4 || strlen($new_password) > 20) {
-    die("Password must be 4-20 characters long");
+    set_form_state("edit_password", ["new_pass" => "Password must be 4-20 characters long"], []);
+    header("Location: ../pages/" . $return_to);
+    exit;
 }
 
 $me = current_user();
@@ -23,5 +32,5 @@ $i = findUserIndex($users, $me["id"]);
 $users[$i]["password"] = password_hash($new_password, PASSWORD_DEFAULT);
 saveUsers($users);
 
-header("Location: ../pages/index.php");
+header("Location: ../pages/" . $return_to);
 exit;
