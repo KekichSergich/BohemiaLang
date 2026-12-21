@@ -1,4 +1,12 @@
-<?php require_once __DIR__ . '/../php/auth.php'; ?>
+<?php
+require_once __DIR__ . '/../php/auth.php';
+
+// Errors and entered values from a failed application (empty if none)
+$apply  = take_form_state("apply");
+$errors = $apply["errors"];
+$old    = $apply["old"];
+?>
+
 <!DOCTYPE html>
 <html lang="en">
     <head>
@@ -147,7 +155,7 @@
         </main>
 
         <!-- Modal window: apply for a program (opened by the "Apply" button) -->
-        <div class="modal" id="modal_window">
+        <div class="modal<?php echo !empty($errors) ? " is_open" : ""; ?>" id="modal_window">
             <div class="modal_panel modal_panel_program" role="dialog" aria-modal="true" aria-labelledby="apply_title">
                 <button type="button" class="modal_close" id="close" aria-label="Close">&times;</button>
                 <h2 class="modal_title" id="apply_title">Apply for a program</h2>
@@ -156,36 +164,58 @@
                     <div class="field_row">
                         <div class="field">
                             <label for="name">Name</label>
-                            <input type="text" name="name" id="name" autocomplete="given-name" required>
+                            <input type="text" name="name" id="name" autocomplete="given-name" required
+                                   value="<?php echo htmlspecialchars($old["name"] ?? ""); ?>"
+                                   class="<?php echo isset($errors["name"]) ? "invalid" : ""; ?>">
+                            <p class="field_error"><?php echo htmlspecialchars($errors["name"] ?? ""); ?></p>
                         </div>
                         <div class="field">
                             <label for="surname">Surname</label>
-                            <input type="text" name="surname" id="surname" autocomplete="family-name" required>
+                            <input type="text" name="surname" id="surname" autocomplete="family-name" required
+                                   value="<?php echo htmlspecialchars($old["surname"] ?? ""); ?>"
+                                   class="<?php echo isset($errors["surname"]) ? "invalid" : ""; ?>">
+                            <p class="field_error"><?php echo htmlspecialchars($errors["surname"] ?? ""); ?></p>
                         </div>
                     </div>
                     <div class="field_row">
                         <div class="field">
                             <label for="date">Date of birth</label>
-                            <input type="date" name="date" id="date" autocomplete="bday" required>
+                            <input type="date" name="date" id="date" autocomplete="bday" required
+                                   value="<?php echo htmlspecialchars($old["date"] ?? ""); ?>"
+                                   class="<?php echo isset($errors["date"]) ? "invalid" : ""; ?>">
+                            <p class="field_error"><?php echo htmlspecialchars($errors["date"] ?? ""); ?></p>
                         </div>
                         <div class="field">
                             <label for="phone">Phone number</label>
-                            <input type="tel" name="phone" id="phone" autocomplete="tel" placeholder="+420 123 456 789" required>
+                            <input type="tel" name="phone" id="phone" autocomplete="tel" placeholder="+420 123 456 789" required
+                                   value="<?php echo htmlspecialchars($old["phone"] ?? ""); ?>"
+                                   class="<?php echo isset($errors["phone"]) ? "invalid" : ""; ?>">
+                            <p class="field_error"><?php echo htmlspecialchars($errors["phone"] ?? ""); ?></p>
                         </div>
                     </div>
                     <div class="field">
                         <label for="email">Email</label>
-                        <input type="email" name="email" id="email" autocomplete="email" required>
+                        <input type="email" name="email" id="email" autocomplete="email" required
+                               value="<?php echo htmlspecialchars($old["email"] ?? ""); ?>"
+                               class="<?php echo isset($errors["email"]) ? "invalid" : ""; ?>">
+                        <p class="field_error"><?php echo htmlspecialchars($errors["email"] ?? ""); ?></p>
                     </div>
                     <div class="field">
                         <label for="program">Program</label>
-                        <select name="programs" id="program">
-                            <option value="technical program">Technical program</option>
-                            <option value="economical program">Economics program</option>
-                            <option value="humanitarian program">Humanitarian program</option>
-                            <option value="medical program">Medical program</option>
-                            <option value="art program">Art program</option>
+                        <select name="programs" id="program" class="<?php echo isset($errors["programs"]) ? "invalid" : ""; ?>">
+                            <?php
+                            $program_options = [
+                                "technical program"    => "Technical program",
+                                "economical program"   => "Economics program",
+                                "humanitarian program" => "Humanitarian program",
+                                "medical program"      => "Medical program",
+                                "art program"          => "Art program"
+                            ];
+                            foreach ($program_options as $value => $label): ?>
+                                <option value="<?php echo htmlspecialchars($value); ?>"<?php echo ($old["programs"] ?? "") === $value ? " selected" : ""; ?>><?php echo htmlspecialchars($label); ?></option>
+                            <?php endforeach; ?>
                         </select>
+                        <p class="field_error"><?php echo htmlspecialchars($errors["programs"] ?? ""); ?></p>
                     </div>
                     <input type="submit" id="sumbitButtonForm" class="modal_submit" value="Send application">
                 </form>
