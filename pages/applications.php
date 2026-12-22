@@ -23,6 +23,42 @@ foreach ($all_apps as $app) {
     }
 }
 
+// ---------- Sorting ----------
+// Columns that can be sorted (key in the JSON => allowed value of ?sort=)
+$sortable = ["name", "surname", "date", "email", "programs"];
+
+// Read ?sort= and ?dir= from the URL, fall back to defaults if missing or not allowed
+$sort = $_GET["sort"] ?? "date";
+if (!in_array($sort, $sortable, true)) {
+    $sort = "date";
+}
+$dir = ($_GET["dir"] ?? "") === "desc" ? "desc" : "asc";
+
+// Sort applications by the chosen column (case-insensitive); "desc" flips the result
+usort($apps, function ($a, $b) use ($sort, $dir) {
+    $result = strcasecmp($a[$sort] ?? "", $b[$sort] ?? "");
+    return $dir === "desc" ? -$result : $result;
+});
+
+/**
+ * Builds a column header link that sorts the table by this column.
+ * Clicking the active column again switches the direction (asc <-> desc).
+ *
+ * @param string $column Key of the column (one of $sortable)
+ * @param string $title  Text shown in the table header
+ * @param string $sort   Currently sorted column
+ * @param string $dir    Current direction: "asc" or "desc"
+ * @return string HTML of the link
+ */
+function sort_link($column, $title, $sort, $dir){
+    $is_active = $column === $sort;
+    $new_dir   = ($is_active && $dir === "asc") ? "desc" : "asc";
+    $arrow     = $is_active ? ($dir === "asc" ? " ▲" : " ▼") : "";
+
+    return '<a class="sort_link" href="?sort=' . $column . '&amp;dir=' . $new_dir . '">'
+         . htmlspecialchars($title) . $arrow . '</a>';
+}
+
 // For the admin's "User" column: map user id => login (built once, not in every row)
 $logins = [];
 if ($admin) {
@@ -50,7 +86,7 @@ if ($admin) {
                 <h1 class="h1_users"><?php echo $admin ? "All applications" : "My applications"; ?></h1>
 
                 <?php if (empty($apps)): ?>
-                    <p>You have no applications yet. <a href="programs.php">Choose a program</a></p>
+                    <p class="empty_text">You have no applications yet. <a href="programs.php">Choose a program</a></p>
                 <?php else: ?>
                     <table>
                         <thead>
@@ -58,12 +94,12 @@ if ($admin) {
                                 <?php if ($admin): ?>
                                     <th>User</th>
                                 <?php endif; ?>
-                                <th>Name</th>
-                                <th>Surname</th>
-                                <th>Date of birth</th>
+                                <th><?php echo sort_link("name", "Name", $sort, $dir); ?></th>
+                                <th><?php echo sort_link("surname", "Surname", $sort, $dir); ?></th>
+                                <th><?php echo sort_link("date", "Date of birth", $sort, $dir); ?></th>
                                 <th>Phone</th>
-                                <th>Email</th>
-                                <th>Program</th>
+                                <th><?php echo sort_link("email", "Email", $sort, $dir); ?></th>
+                                <th><?php echo sort_link("programs", "Program", $sort, $dir); ?></th>
                             </tr>
                         </thead>
                         <tbody>
