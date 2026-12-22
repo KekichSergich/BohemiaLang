@@ -40,6 +40,9 @@ if ($user !== null){
             <a href="working.html" class="a_fixed_head_links">About us</a>
             <a href="programs.php" class="a_fixed_head_links">Courses and programs</a>
             <a href="working.html" class="a_fixed_head_links">Holidays in CR</a>
+            <?php if ($user !== null): ?>
+                <a href="applications.php" class="a_fixed_head_links"><?php echo $admin ? "Applications" : "My applications"; ?></a>
+            <?php endif; ?>
             <?php if ($admin): ?>
                 <a href="users.php" class="a_fixed_head_links">Users</a>
             <?php endif; ?>
