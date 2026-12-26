@@ -59,6 +59,35 @@ function sort_link($column, $title, $sort, $dir){
          . htmlspecialchars($title) . $arrow . '</a>';
 }
 
+// ---------- Pagination ----------
+const APPS_PER_PAGE = 5;
+
+$total_apps  = count($apps);
+$total_pages = max(1, (int) ceil($total_apps / APPS_PER_PAGE));
+
+// ?page= must be a whole number from 1 to $total_pages, otherwise show page 1
+$page = filter_var($_GET["page"] ?? 1, FILTER_VALIDATE_INT, [
+    "options" => ["min_range" => 1, "max_range" => $total_pages]
+]);
+if ($page === false) {
+    $page = 1;
+}
+
+// Only the applications of the current page
+$apps_on_page = array_slice($apps, ($page - 1) * APPS_PER_PAGE, APPS_PER_PAGE);
+
+/**
+ * Builds the URL of a page of the table, keeping the current sorting.
+ *
+ * @param int    $page Page number
+ * @param string $sort Currently sorted column
+ * @param string $dir  Current direction: "asc" or "desc"
+ * @return string URL for the href attribute (already escaped for HTML)
+ */
+function page_url($page, $sort, $dir){
+    return '?sort=' . $sort . '&amp;dir=' . $dir . '&amp;page=' . $page;
+}
+
 // For the admin's "User" column: map user id => login (built once, not in every row)
 $logins = [];
 if ($admin) {
@@ -103,7 +132,7 @@ if ($admin) {
                             </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($apps as $app): ?>
+                            <?php foreach ($apps_on_page as $app): ?>
                                 <tr>
                                     <?php if ($admin): ?>
                                         <td><?php echo htmlspecialchars($logins[$app["user_id"] ?? ""] ?? "(unknown)"); ?></td>
@@ -118,6 +147,30 @@ if ($admin) {
                             <?php endforeach; ?>
                         </tbody>
                     </table>
+
+                    <?php if ($total_pages > 1): ?>
+                        <nav aria-label="Pages">
+                            <ul>
+                                <?php if ($page > 1): ?>
+                                    <li><a href="<?php echo page_url($page - 1, $sort, $dir); ?>">Předchozí</a></li>
+                                <?php else: ?>
+                                    <li class="disabled">Předchozí</li>
+                                <?php endif; ?>
+
+                                <?php for ($i = 1; $i <= $total_pages; $i++): ?>
+                                    <li<?php echo $i === $page ? ' class="active"' : ''; ?>>
+                                        <a href="<?php echo page_url($i, $sort, $dir); ?>"><?php echo $i; ?></a>
+                                    </li>
+                                <?php endfor; ?>
+
+                                <?php if ($page < $total_pages): ?>
+                                    <li><a href="<?php echo page_url($page + 1, $sort, $dir); ?>">Další</a></li>
+                                <?php else: ?>
+                                    <li class="disabled">Další</li>
+                                <?php endif; ?>
+                            </ul>
+                        </nav>
+                    <?php endif; ?>
                 <?php endif; ?>
             </div>
         </main>

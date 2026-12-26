@@ -113,3 +113,11 @@ th a.sort_link:hover{
     color: #024374;
     text-decoration: underline;
 }
+
+/* Previous / Next when there is no such page */
+main nav ul li.disabled{
+    color: #aaaaaa;
+}
+main nav ul li.disabled:hover{
+    background-color: transparent;
+}
