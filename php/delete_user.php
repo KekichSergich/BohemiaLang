@@ -1,4 +1,10 @@
-<?php 
+<?php
+/**
+ * Delete a user and their avatar file (admin only).
+ *
+ * Expects POST: user_id, page (page of the users table to return to).
+ * An admin cannot delete themselves.
+ */
 require_once __DIR__ . '/../php/auth.php';
 require_admin();
 
@@ -7,32 +13,27 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST"){
   exit;
 }
 
-$id = $_POST["user_id"];
-$page = (int)($_POST["page"] ?? 1);
+$id   = $_POST["user_id"] ?? "";
+$page = (int) ($_POST["page"] ?? 1);
 
 // An admin cannot delete themselves
 if ($id !== current_user()["id"]){
-    $users = listUsers();
-    $i = findUserIndex($users, $id);
-    error_log("delete: id=$id, index=" . var_export($i, true));
+  $users = listUsers();
+  $i = findUserIndex($users, $id);
 
-    if ($i !== null){
-        $avatar = $users[$i]["avatar"] ?? "";
-        $avatar_path = __DIR__ . '/../data/uploads/' . $avatar;
-        error_log("delete: avatar='$avatar', path=$avatar_path");
-        error_log("delete: file_exists=" . var_export(file_exists($avatar_path), true));
-
-        if ($avatar !== "" && file_exists($avatar_path)){
-            $ok = unlink($avatar_path);
-            error_log("delete: unlink=" . var_export($ok, true));
-        }
-
-        unset($users[$i]);
-        saveUsers($users);
-        error_log("delete: users left=" . count($users));
+  if ($i !== null){
+    // Remove the avatar file, if there is one
+    $avatar = $users[$i]["avatar"] ?? "";
+    $avatar_path = __DIR__ . '/../data/uploads/' . $avatar;
+    if ($avatar !== "" && file_exists($avatar_path)){
+      unlink($avatar_path);
     }
+
+    unset($users[$i]);
+    saveUsers($users);
+  }
 }
 
-header("Location: ../pages/users.php?=" . $page);
+// Back to the same page of the users table (users.php validates the number)
+header("Location: ../pages/users.php?page=" . $page);
 exit;
-?>

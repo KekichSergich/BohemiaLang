@@ -3,6 +3,25 @@ require_once __DIR__ . '/../php/auth.php';
 require_admin();
 
 $me = current_user();
+
+// ---------- Pagination ----------
+const USERS_PER_PAGE = 7;
+
+$users_list  = listUsers();
+$total_users = count($users_list);
+$total_pages = max(1, (int) ceil($total_users / USERS_PER_PAGE));
+
+// ?page= must be a whole number from 1 to $total_pages, otherwise show page 1
+$page = filter_var($_GET["page"] ?? 1, FILTER_VALIDATE_INT, [
+    "options" => ["min_range" => 1, "max_range" => $total_pages]
+]);
+
+if ($page === false) {
+    $page = 1;
+}
+
+// Only the users of the current page
+$users_in_the_table = array_slice($users_list, ($page - 1) * USERS_PER_PAGE, USERS_PER_PAGE);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -32,26 +51,6 @@ $me = current_user();
                             </tr>
                         </thead>
                         <tbody>
-                            <?php 
-                                $users_list = listUsers();
-                                // Get the total number of users
-                                $total_users = count($users_list);
-
-                                // determine the page
-                                if (isset($_GET["page"])) {
-                                    $page = $_GET["page"];
-                                } else {
-                                    $page = 1;
-                                }
-
-                                //get users for the current page
-                                $users_in_the_table = []; 
-                                for ($index = ($page - 1) * 7; $index < $page * 7; $index++) {
-                                    if (isset($users_list[$index])) {
-                                        $users_in_the_table[] = $users_list[$index];
-                                    }
-                                }
-                            ?>
                             <?php foreach ($users_in_the_table as $row): ?>
                                 <tr>
                                     <td><?php echo htmlspecialchars($row["login"]); ?></td>
@@ -66,13 +65,13 @@ $me = current_user();
                                             <form action="../php/change_role.php" method="post">
                                                 <input type="hidden" name="user_id" value="<?php echo htmlspecialchars($row["id"]); ?>">
                                                 <input type="hidden" name="role" value="<?php echo $row_is_admin ? ROLE_USER : ROLE_ADMIN; ?>">
-                                                <input type="hidden" name="page" value="<?php echo (int) $page; ?>">
+                                                <input type="hidden" name="page" value="<?php echo $page; ?>">
                                                 <button type="submit"><?php echo $row_is_admin ? "Remove admin" : "Make admin"; ?></button>
                                             </form>
 
                                             <form action="../php/delete_user.php" method="post">
                                                 <input type="hidden" name="user_id" value="<?php echo htmlspecialchars($row["id"]); ?>">
-                                                <input type="hidden" name="page" value="<?php echo (int) $page; ?>">
+                                                <input type="hidden" name="page" value="<?php echo $page; ?>">
                                                 <button type="submit">Delete</button>
                                             </form>
                                         <?php endif; ?>
@@ -81,16 +80,29 @@ $me = current_user();
                             <?php endforeach; ?>
                         </tbody>
                     </table>
-                    <nav>
-                        <ul>
-                            <?php
-                                // Output the link with another pages
-                                for ($i = 1; $i <= ceil($total_users / 7); $i++) {
-                                    echo '<li' . ($page == $i ? ' class="active"' : '') . '><a href="?page=' . $i . '">' . $i . '</a></li>';
-                                }
-                            ?>
-                        </ul>
-                    </nav>
+                    <?php if ($total_pages > 1): ?>
+                        <nav aria-label="Pages">
+                            <ul>
+                                <?php if ($page > 1): ?>
+                                    <li><a href="?page=<?php echo $page - 1; ?>">Předchozí</a></li>
+                                <?php else: ?>
+                                    <li class="disabled">Předchozí</li>
+                                <?php endif; ?>
+
+                                <?php for ($i = 1; $i <= $total_pages; $i++): ?>
+                                    <li<?php echo $i === $page ? ' class="active"' : ''; ?>>
+                                        <a href="?page=<?php echo $i; ?>"><?php echo $i; ?></a>
+                                    </li>
+                                <?php endfor; ?>
+
+                                <?php if ($page < $total_pages): ?>
+                                    <li><a href="?page=<?php echo $page + 1; ?>">Další</a></li>
+                                <?php else: ?>
+                                    <li class="disabled">Další</li>
+                                <?php endif; ?>
+                            </ul>
+                        </nav>
+                    <?php endif; ?>
                 </div>
             </div>
         </main>
