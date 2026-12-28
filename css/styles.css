@@ -337,6 +337,12 @@ header{
 .field_error:empty{
     display: none;
 }
+/* Error of the whole form (e.g. expired CSRF token), shown above the fields */
+.field_error.form_error{
+    padding: 8px 12px;
+    border-radius: 6px;
+    background-color: #fdecea;
+}
 
 .errorTextModal{
     color: #c0392b;
@@ -714,6 +720,12 @@ section.programs ul li a p{
     text-align: center;
     margin-bottom: 30px;
     font-size: 16px;
+}
+
+/* University logo on the back card: never wider than the card */
+section.programs ul li .back img{
+    max-width: 100%;
+    height: auto;
 }
 
 #img_program_logo_3{

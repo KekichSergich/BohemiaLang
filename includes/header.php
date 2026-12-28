@@ -83,6 +83,7 @@ if ($user !== null){
                 </div>
 
                 <form id="edit_login" class="modal_form tab_panel<?php echo $open_tab === "login" ? " is_active" : ""; ?>" action="../php/edit_login.php" method="post">
+                    <?php echo csrf_field(); ?>
                     <input type="hidden" name="return_to" value="<?php echo htmlspecialchars($current_page); ?>">
                     <div class="field">
                         <label for="login">New login</label>
@@ -95,6 +96,7 @@ if ($user !== null){
                 </form>
 
                 <form id="edit_password" class="modal_form tab_panel<?php echo $open_tab === "password" ? " is_active" : ""; ?>" action="../php/edit_password.php" method="post">
+                    <?php echo csrf_field(); ?>
                     <input type="hidden" name="return_to" value="<?php echo htmlspecialchars($current_page); ?>">
                     <div class="field">
                         <label for="new_pass">New password</label>

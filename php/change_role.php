@@ -13,6 +13,12 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST"){
   exit;
 }
 
+// The form must come from our page and be sent only once (one-time CSRF token)
+if (!check_csrf()) {
+  header("Location: ../pages/users.php");
+  exit;
+}
+
 $id   = $_POST["user_id"] ?? "";
 $role = $_POST["role"] ?? "";
 $page = (int) ($_POST["page"] ?? 1);

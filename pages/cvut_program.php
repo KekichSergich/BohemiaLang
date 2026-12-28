@@ -161,6 +161,8 @@ $old    = $apply["old"];
                 <h2 class="modal_title" id="apply_title">Apply for a program</h2>
                 <p class="modal_lead">Fill in your details and choose the program. All fields are required.</p>
                 <form action="../php/register_program_form.php" id="form-course" class="modal_form" method="post">
+                    <?php echo csrf_field(); ?>
+                    <p class="field_error form_error"><?php echo htmlspecialchars($errors["form"] ?? ""); ?></p>
                     <div class="field_row">
                         <div class="field">
                             <label for="name">Name</label>

@@ -12,13 +12,10 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-/** Absolute path to the users storage (works from both pages/ and php/). */
 const USER_FILE = __DIR__ . '/../data/users.json';
 
-/** Role of a regular registered user. */
 const ROLE_USER = 'user';
 
-/** Role of an administrator. */
 const ROLE_ADMIN = 'admin';
 
 /**
@@ -108,7 +105,7 @@ function findUserIndex($users, $id){
 
 /**
  * Check whether the current user is an administrator.
- *
+ * 
  * Users without the "role" field are treated as regular users.
  *
  * @return bool True if a user is signed in and has the admin role.
@@ -190,4 +187,52 @@ function take_form_state($form){
   $state = $_SESSION["forms"][$form] ?? null;
   unset($_SESSION["forms"][$form]);
   return $state ?? ["errors" => [], "old" => []];
+}
+
+/**
+ * Return the CSRF token of the current session. Create it if there is none.
+ * 
+ * The token is a long random string known only to this session. Every form that changes
+ * data sends it back in a hidden field, so a request forged on another website
+ * (which cannot read our pages) is refused.
+ * 
+ * * @return string The token (64 hex characters).
+ */
+
+function csrf_token(){
+  if (empty($_SESSION["csrf_token"])){
+    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+  }
+  return $_SESSION["csrf_token"];
+}
+
+/**
+ * HTML of the hidden form field with the CSRF token.
+ * Put it inside every form that changes data: <?php echo csrf_field(); ?>
+ *
+ * @return string The <input type="hidden"> element.
+ */
+function csrf_field(){
+  return '<input type="hidden" name="csrf_token" value="' . csrf_token() . '">';
+}
+
+/** Message shown when the CSRF token is missing, wrong or already used. */
+const CSRF_ERROR = "The form has expired, please submit it again";
+
+/**
+ * Check the CSRF token sent with a form and throw it away (one-time token).
+ *
+ * After the check the next page gets a new token, so the same form
+ * cannot be sent twice (e.g. by refreshing the page after submitting).
+ *
+ * @return bool True if the sent token matches the one in the session.
+ */
+function check_csrf(){
+  $sent  = $_POST["csrf_token"] ?? "";
+  $saved = $_SESSION["csrf_token"] ?? "";
+
+  // One-time: the token is used up whatever the result
+  unset($_SESSION["csrf_token"]);
+
+  return is_string($sent) && $saved !== "" && hash_equals($saved, $sent);
 }

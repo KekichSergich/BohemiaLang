@@ -21,6 +21,7 @@ $old = $state["old"];
     </head> 
     <body class="sign">
         <form action="../php/registration.php" method="post" id="form" enctype="multipart/form-data">
+            <?php echo csrf_field(); ?>
             <a href="index.php" class="a_logo a_fixed_head_links">BohemiaLang</a>
             <img src="../images/pc_reversed.png" class="img_form one" alt="PC">
             <img src="../images/marks.png" class="img_form two" alt="Marks">
@@ -67,6 +68,7 @@ $old = $state["old"];
                 <div class="error_text" id="avatar_error_text"><?php echo htmlspecialchars($errors["avatar"] ?? ""); ?></div>
             </div>
 
+            <div class="error_text" id="form_error_text"><?php echo htmlspecialchars($errors["form"] ?? ""); ?></div>
             <input id="submitButton" type="submit" value="Sign up">
             <div class="account_question">
                 <p>Do you already have an account?</p>

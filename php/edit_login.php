@@ -9,10 +9,17 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 }
 
 // Where to go back: only one of our pages that have the Edit window
-$allowed_pages = ["index.php", "programs.php", "cvut_program.php", "users.php"];
+$allowed_pages = ["index.php", "programs.php", "cvut_program.php", "users.php", "applications.php"];
 $return_to = $_POST["return_to"] ?? "index.php";
 if (!in_array($return_to, $allowed_pages, true)) {
     $return_to = "index.php";
+}
+
+// The form must come from our page and be sent only once (one-time CSRF token)
+if (!check_csrf()) {
+    set_form_state("edit_login", ["login" => CSRF_ERROR], []);
+    header("Location: ../pages/" . $return_to);
+    exit;
 }
 
 $new_login = $_POST["login"] ?? "";

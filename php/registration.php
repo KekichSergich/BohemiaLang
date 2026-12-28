@@ -16,6 +16,13 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit;
 } 
 
+// The form must come from our page and be sent only once (one-time CSRF token)
+if (!check_csrf()) {
+    set_form_state("sign_up", ["form" => CSRF_ERROR], ["login" => $_POST["login"] ?? ""]);
+    header("Location: ../pages/sign_up.php");
+    exit;
+}
+
 $login = $_POST["login"] ?? "";
 $password = $_POST["password"] ?? "";
 $confirm_password = $_POST["reppasword"] ?? "";
@@ -91,7 +98,6 @@ function make_thumbnail($src_path, $dst_path) {
     // 4. Biggest square in the centre of the image.
     // The side is limited by the shorter edge; the rest of the longer edge
     // is split in half, so the same amount is cut off on both sides.
-    // Example 1200x800: side = 800, src_x = (1200 - 800) / 2 = 200, src_y = 0.
     $side  = min($width, $height);
     $src_x = intdiv($width - $side, 2);  // intdiv = integer division, pixel coordinates are whole numbers
     $src_y = intdiv($height - $side, 2);

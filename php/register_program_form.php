@@ -8,6 +8,13 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit;
 }
 
+// The form must come from our page and be sent only once (one-time CSRF token)
+if (!check_csrf()) {
+    set_form_state("apply", ["form" => CSRF_ERROR], []);
+    header("Location: ../pages/cvut_program.php");
+    exit;
+}
+
 $name    = trim($_POST["name"] ?? "");
 $surname = trim($_POST["surname"] ?? "");
 $date    = trim($_POST["date"] ?? "");

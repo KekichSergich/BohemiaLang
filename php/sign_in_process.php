@@ -6,6 +6,13 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST"){
     exit;
 }
 
+// The form must come from our page and be sent only once (one-time CSRF token)
+if (!check_csrf()) {
+    set_form_state("sign_in", ["form" => CSRF_ERROR], ["login" => $_POST["login"] ?? ""]);
+    header("Location: ../pages/sign_in.php");
+    exit;
+}
+
 // get login and password from the form
 $login = $_POST["login"];
 $password = $_POST["password"];  

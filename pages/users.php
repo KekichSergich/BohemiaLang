@@ -63,6 +63,7 @@ $users_in_the_table = array_slice($users_list, ($page - 1) * USERS_PER_PAGE, USE
                                             <?php $row_is_admin = ($row["role"] ?? ROLE_USER) === ROLE_ADMIN; ?>
 
                                             <form action="../php/change_role.php" method="post">
+                                                <?php echo csrf_field(); ?>
                                                 <input type="hidden" name="user_id" value="<?php echo htmlspecialchars($row["id"]); ?>">
                                                 <input type="hidden" name="role" value="<?php echo $row_is_admin ? ROLE_USER : ROLE_ADMIN; ?>">
                                                 <input type="hidden" name="page" value="<?php echo $page; ?>">
@@ -70,6 +71,7 @@ $users_in_the_table = array_slice($users_list, ($page - 1) * USERS_PER_PAGE, USE
                                             </form>
 
                                             <form action="../php/delete_user.php" method="post">
+                                                <?php echo csrf_field(); ?>
                                                 <input type="hidden" name="user_id" value="<?php echo htmlspecialchars($row["id"]); ?>">
                                                 <input type="hidden" name="page" value="<?php echo $page; ?>">
                                                 <button type="submit">Delete</button>
