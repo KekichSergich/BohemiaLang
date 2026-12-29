@@ -160,7 +160,7 @@ $old    = $apply["old"];
                 <button type="button" class="modal_close" id="close" aria-label="Close">&times;</button>
                 <h2 class="modal_title" id="apply_title">Apply for a program</h2>
                 <p class="modal_lead">Fill in your details and choose the program. All fields are required.</p>
-                <form action="../php/register_program_form.php" id="form-course" class="modal_form" method="post">
+                <form action="../php/register_program_form.php" id="form-course" class="modal_form" method="post" novalidate>
                     <?php echo csrf_field(); ?>
                     <p class="field_error form_error"><?php echo htmlspecialchars($errors["form"] ?? ""); ?></p>
                     <div class="field_row">

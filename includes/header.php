@@ -82,7 +82,7 @@ if ($user !== null){
                             aria-pressed="<?php echo $open_tab === "password" ? "true" : "false"; ?>">Password</button>
                 </div>
 
-                <form id="edit_login" class="modal_form tab_panel<?php echo $open_tab === "login" ? " is_active" : ""; ?>" action="../php/edit_login.php" method="post">
+                <form id="edit_login" class="modal_form tab_panel<?php echo $open_tab === "login" ? " is_active" : ""; ?>" action="../php/edit_login.php" method="post" novalidate>
                     <?php echo csrf_field(); ?>
                     <input type="hidden" name="return_to" value="<?php echo htmlspecialchars($current_page); ?>">
                     <div class="field">
@@ -95,7 +95,7 @@ if ($user !== null){
                     <input type="submit" id="loginSubmit" class="modal_submit" value="Save login">
                 </form>
 
-                <form id="edit_password" class="modal_form tab_panel<?php echo $open_tab === "password" ? " is_active" : ""; ?>" action="../php/edit_password.php" method="post">
+                <form id="edit_password" class="modal_form tab_panel<?php echo $open_tab === "password" ? " is_active" : ""; ?>" action="../php/edit_password.php" method="post" novalidate>
                     <?php echo csrf_field(); ?>
                     <input type="hidden" name="return_to" value="<?php echo htmlspecialchars($current_page); ?>">
                     <div class="field">

@@ -20,7 +20,7 @@ $old = $state["old"];
         <title>Sign up</title>
     </head> 
     <body class="sign">
-        <form action="../php/registration.php" method="post" id="form" enctype="multipart/form-data">
+        <form action="../php/registration.php" method="post" id="form" enctype="multipart/form-data" novalidate>
             <?php echo csrf_field(); ?>
             <a href="index.php" class="a_logo a_fixed_head_links">BohemiaLang</a>
             <img src="../images/pc_reversed.png" class="img_form one" alt="PC">
